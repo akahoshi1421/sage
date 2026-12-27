@@ -13,7 +13,7 @@ Question number: {{arguments}}
 ## Steps
 
 1. Find `questions/*/{number}-*/` and read `QUESTION.md` (requirements), `ANSWER.md` (reference solution) and `answer.*` (the learner's answer). `template.*` is only the starting point; do not grade it.
-2. If the question directory has a `test.json` (how to run its tests), run the tests with `npx sage test {number}`. Run this command on its own, not chained with other commands. The last line of the output (`sage test: passed` / `failed` / `unavailable`) and the exit code (0 / 1 / 2) tell the result. Skip this step when there is no `test.json`.
+2. If the question directory has a `test.json` (how to run its tests), run the tests with `npx sage test {number}`. Run this command on its own, not chained with other commands. The tests may take up to 5 minutes, so if you can set a timeout for the command, make it longer than that. The last line of the output (`sage test: passed` / `failed` / `unavailable`) and the exit code (0 / 1 / 2) tell the result. Skip this step when there is no `test.json`.
    - If the tests fail, the verdict cannot be 🟢. Use the test output to find which requirements are not met.
    - Even if they pass, some requirements may not be covered by the tests (for example "use this API"), so still do step 3.
    - If the tests could not run (`unavailable`), or they failed because of the environment rather than the answer (missing dependency, missing command, ...), grade with step 3 only, as for a question without tests.

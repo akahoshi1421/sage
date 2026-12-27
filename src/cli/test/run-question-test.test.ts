@@ -65,6 +65,17 @@ describe("sage test", () => {
     expect(result).toMatchObject({ status: "failed", detail: "timed out" });
   });
 
+  it("スクリプト経由で起動されたテストも、終わらなければ打ち切られる", async () => {
+    // Arrange
+    fixture = await projectWithTest({ command: "sh", args: ["-c", "sleep 30; echo done"] });
+
+    // Act
+    const result = await runQuestionTest(fixture.paths, 3, { timeoutMs: 200 });
+
+    // Assert
+    expect(result).toMatchObject({ status: "failed", detail: "timed out" });
+  });
+
   it("テストが用意されていない問題は、テスト無しとして扱われる", async () => {
     // Arrange
     fixture = await projectWithTest();
@@ -110,6 +121,8 @@ describe("sage test", () => {
     // Assert
     expect(result.status).toBe("unavailable");
     expect(result.detail).toContain("invalid");
+    expect(result.detail).toContain("command");
+    expect(result.detail).not.toContain("\n");
   });
 
   it("playground を指定するとそこでテストが実行される", async () => {

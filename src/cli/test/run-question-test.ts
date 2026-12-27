@@ -52,30 +52,41 @@ export async function runQuestionTest(
 
   const file = path.join(directory.dir, QUESTION_TEST_FILE);
   const label = path.relative(paths.root, file);
-  let raw: string;
+  let json: unknown;
   try {
-    raw = await readFile(file, "utf8");
-  } catch {
-    return unavailable(`no ${label}`);
-  }
-  let spec: z.infer<typeof questionTestSchema>;
-  try {
-    spec = questionTestSchema.parse(JSON.parse(raw));
+    json = JSON.parse(await readFile(file, "utf8"));
   } catch (error) {
-    return unavailable(`invalid ${label}: ${messageOf(error)}`);
+    const missing = error instanceof Error && "code" in error && error.code === "ENOENT";
+    return unavailable(missing ? `no ${label}` : `cannot read ${label}: ${messageOf(error)}`);
   }
+  const parsed = questionTestSchema.safeParse(json);
+  if (!parsed.success) {
+    // 結果は 1 行で伝える契約なので、zod の複数行のメッセージは使わない
+    const issues = parsed.error.issues.map(
+      (issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`,
+    );
+    return unavailable(`invalid ${label}: ${issues.join("; ")}`);
+  }
+  const spec = parsed.data;
 
   const cwd = resolveInsideRoot(paths.root, spec.cwd ?? ".");
   if (!cwd) return unavailable(`cwd must be inside the project: ${spec.cwd}`);
 
   let result: Awaited<ReturnType<CommandRunner>>;
   try {
-    result = await runner({ command: spec.command, args: spec.args }, { cwd, timeoutMs });
+    result = await runner(
+      { command: spec.command, args: spec.args },
+      { cwd, timeoutMs, killTree: true },
+    );
   } catch (error) {
-    return unavailable(`could not run ${spec.command}: ${messageOf(error)}`);
+    // cwd が無いときも Node は「コマンドが無い」と報告するので、実行した場所も添える
+    return unavailable(
+      `could not run ${spec.command} in ${path.relative(paths.root, cwd) || "."}: ${messageOf(error)}`,
+    );
   }
   const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
   if (result.timedOut) return { status: "failed", output, detail: "timed out" };
+  if (result.exitCode === null) return { status: "failed", output, detail: "killed by a signal" };
   if (result.exitCode !== 0) {
     return { status: "failed", output, detail: `exit code ${result.exitCode}` };
   }

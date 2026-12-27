@@ -22,3 +22,6 @@ docs/designsystem-assets/
 # example project state (progress db)
 example/.sage/
 .vitest/
+
+# mutation testing (mutator): cached verdicts and reports
+.mutator/

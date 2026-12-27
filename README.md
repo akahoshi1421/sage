@@ -31,25 +31,43 @@ npx @akahoshi1421/sage@latest create   # エージェント (Claude Code / Codex
 npm ci
 ```
 
-`npm ci` の後処理 (`prepare`) で husky の git hook と Chakra UI の型生成が行われます。
+`npm ci` の後処理 (`prepare`) で lefthook の git hook と Chakra UI の型生成が行われます。
+
+開発・ビルド・テスト・lint・整形は [Vite+](https://viteplus.dev/) (`vp`) にまとめてあり、設定は `vite.config.ts` に書きます (`lint` / `fmt` / `test` / `pack`)。`vp` は `node_modules` に入るので、グローバルに入れなくても下記の npm スクリプトで使えます。
 
 ## 開発用スクリプト
 
 | コマンド                                  | 内容                                                                                                     |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `npm run dev`                             | Web 版 (TanStack Start) の開発サーバーを http://localhost:3000 で起動                                    |
-| `npm run build`                           | Web 版のビルド                                                                                           |
+| `npm run build`                           | Web 版 (`vp build`) と CLI (`vp pack`) のビルド                                                          |
 | `npm run storybook`                       | デザインシステム (Storybook) を http://localhost:6006 で起動                                             |
 | `npm run build-storybook`                 | Storybook の静的ビルド                                                                                   |
-| `npm run lint` / `npm run lint:fix`       | oxlint                                                                                                   |
-| `npm run format` / `npm run format:check` | oxfmt                                                                                                    |
+| `npm run check`                           | 整形の確認と lint をまとめて実行 (`vp check`)                                                            |
+| `npm run lint` / `npm run lint:fix`       | lint (`vp lint`、oxlint)                                                                                 |
+| `npm run format` / `npm run format:check` | 整形 (`vp fmt`、oxfmt)                                                                                   |
 | `npm run typecheck`                       | `tsc --noEmit`                                                                                           |
-| `npm test` / `npm run test:watch`         | vitest                                                                                                   |
+| `npm test` / `npm run test:watch`         | テスト (`vp test`、Vitest)                                                                               |
+| `npm run test:mutation`                   | ミューテーションテスト (下記)                                                                            |
 | `npm run generate:tokens`                 | デジタル庁デザイントークンから `src/theme/dads-tokens.ts` を再生成                                       |
 | `npm run generate:icons`                  | `docs/designsystem-assets/icon/svg` (git 管理外) から `src/components/ui/icons/dads-icons.ts` を再生成   |
 | `scripts/e2e-create.sh`                   | 公開パッケージとしての導入フロー (`create` → `npm install` → `npm run start`) を通しで確認 (要 `expect`) |
 
-commit 時には lint-staged が oxfmt / oxlint / `tsc --noEmit` を実行します。CI (GitHub Actions) では lint / format check / typecheck / test / Storybook build を実行します。
+commit 時には lefthook (`lefthook.yml`) が、ステージしたファイルの整形と lint、`tsc --noEmit` を実行します。CI (GitHub Actions) では check (整形の確認と lint) / typecheck / test / build / Storybook build を実行し、PR では変更したコードのミューテーションテストも実行します。
+
+### ミューテーションテスト
+
+[mutator](https://github.com/mizchi/mutator) で、コードをわざと壊した変異体 (条件の反転、文の削除など) をテストが検出できるかを確かめます。検出できなかった変異体は、テストがその振る舞いを確かめていないことを示します。
+
+```bash
+npm run test:mutation -- --since origin/main   # main との差分だけ (普段はこちら)
+npm run test:mutation                          # 全体 (変異体が約 4,000 個あり、20 分ほどかかる)
+```
+
+- 設定は `mutator.config.json` です。生成物・ストーリー・テーマの定義は対象から外しています。
+- 結果は `.mutator/` (git 管理外) に保存され、次回は変更のない部分の結果を再利用します。
+- CI は PR の差分に対して実行し、結果を表示するだけです (スコアでは失敗させません)。
+- テストでは区別できない変異体 (等価な変異) は `npx mutator accept <key> --reason <理由>` で `mutator.accepted.json` に記録します。
 
 ## コード規約
 

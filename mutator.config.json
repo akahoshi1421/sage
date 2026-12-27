@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/@mizchi/mutator/schema/mutator.config.schema.json",
+  "exclude": [
+    "src/**/*.stories.tsx",
+    "src/test/**",
+    "src/theme/**",
+    "src/routeTree.gen.ts",
+    "src/components/ui/icons/dads-icons.ts"
+  ],
+  "typecheckTsconfig": "tsconfig.mutants.json"
+}

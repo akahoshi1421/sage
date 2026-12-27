@@ -37,6 +37,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vp test",
     "test:watch": "vp test watch",
+    "test:mutation": "mutator",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "typegen": "chakra typegen ./src/theme/system.ts",
@@ -70,6 +71,7 @@
   "devDependencies": {
     "@chakra-ui/cli": "^3.37.0",
     "@digital-go-jp/design-tokens": "^2.0.1",
+    "@mizchi/mutator": "^0.5.15",
     "@storybook/addon-a11y": "^11.1.0",
     "@storybook/addon-docs": "^11.1.0",
     "@storybook/react-vite": "^11.1.0",

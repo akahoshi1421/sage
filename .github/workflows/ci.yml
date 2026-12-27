@@ -26,3 +26,23 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build-storybook
+
+  # PR で変更したコードに対するミューテーションテスト。結果を表示するだけで、スコアでは失敗させない
+  mutation:
+    name: mutation
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # --since で比較するために base ブランチの履歴が要る
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run test:mutation -- --since "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}

@@ -1,0 +1,15 @@
+# commit 時に、ステージしたファイルを整形 → lint し、TypeScript を含むなら型チェックする
+# (フックは `npm ci` の後処理 `lefthook install` で入る)
+pre-commit:
+  jobs:
+    - name: format
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,css,md,yml,yaml,html}"
+      # 整形の対象外のファイル (docs/** など) だけがステージされてもエラーにしない
+      run: npx vp fmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: npx vp lint {staged_files}
+    - name: typecheck
+      glob: "*.{ts,tsx}"
+      run: npx tsc --noEmit

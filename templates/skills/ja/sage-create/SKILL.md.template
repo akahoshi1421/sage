@@ -22,8 +22,14 @@ disable-model-invocation: true
    - `ANSWER.md`: 解答例 (言語を指定したコードブロック) と、なぜそうなるかの解説。
    - `template.{拡張子}`: 学習者が書き始めるためのテンプレート。書く場所をコメントで示す。拡張子は対象技術で使う言語に合わせる (TypeScript なら .ts、Python なら .py、Vue なら .vue など)。
    - `answer.{拡張子}`: 学習者が実際に回答を書き込むファイル。初期値は `template.{拡張子}` と同じ内容にする。
-5. 問題は実際に解けて採点できるものにする。要件は「〜という名前の関数が〜を返す」のように判定できる粒度で書く。
-6. 対象の技術の環境を用意する。まず言語のツールチェーン (例: `go version`、`python3 --version`、`cargo --version`) と言語サーバーがこのマシンにあるか確認する。無いものは、何をどう入れるか (例: `brew install go`、`go install golang.org/x/tools/gopls@latest`) を利用者に説明して確認を取ってから入れる。システムに入れる操作を勝手に行わない。利用者が入れないことを選んだら、Web 版は素のエディタ (補完なし) になり採点はコードを読んで行う、と伝えて先に進む。ライブラリはプロジェクト内に入れる (npm / pip / cargo / curl で取得した tar.gz の展開など、その技術で普通の方法)。動かして確かめる必要がある技術 (Rails のようなフレームワーク、Go のモジュール、Cargo プロジェクトなど) は `playground/` に実際の環境を作る (例: `playground/` で `rails new .`、`go mod init`、`cargo init`)。問題文には `playground/` での確認手順 (回答ファイルのコピー先や実行コマンド) を書く。Web 版のエディタ (Monaco) については次だけ行う。
+   - テストコードと `test.json` (テストで判定できる問題だけ。手順 5)。
+5. 問題は実際に解けて採点できるものにする。要件は「〜という名前の関数が〜を返す」のように判定できる粒度で書く。採点は要件の読み取りに加えて、テストがあればその合否も使う。テストで確かめられる技術では、問題ごとに次を用意する。
+   - テストコード: `answer.{拡張子}` が要件を満たすかを確かめる。ファイル名と置き場所は対象技術の作法に従う (例: `answer.test.ts`、`answer_test.go`、`test_answer.py`、`playground/` 内のテスト)。テストに必要なもの (テストランナーなど) は手順 6 で入れる。
+   - `test.json`: テストの実行方法を `{ "command": "npx", "args": ["vitest", "run", "questions/easy/2-reactive-count"] }` の形式で書く。`npx sage test {番号}` がこれをプロジェクトのルートで実行し、終了コード 0 を通過とみなす。`"cwd": "playground"` を足すとそこで実行する。シェルは通らないので、複数の手順 (回答ファイルを `playground/` にコピーしてからテストを実行するなど) が要るときはスクリプトを書いて `command` にする。
+   - 書いたテストは `npx sage test {番号}` で確かめる。初期値の `answer.*` では失敗し、`ANSWER.md` の解答例を `answer.*` に書くと通過すること。確かめたら `answer.*` を `template.*` と同じ内容に戻す。
+
+   テストで確かめにくい技術や問題 (見た目のデザイン、設定ファイル、文章など) ではテストを書かず、`test.json` も置かない。その問題は要件の読み取りだけで採点される。
+6. 対象の技術の環境を用意する。まず言語のツールチェーン (例: `go version`、`python3 --version`、`cargo --version`) と言語サーバーがこのマシンにあるか確認する。無いものは、何をどう入れるか (例: `brew install go`、`go install golang.org/x/tools/gopls@latest`) を利用者に説明して確認を取ってから入れる。システムに入れる操作を勝手に行わない。利用者が入れないことを選んだら、Web 版は素のエディタ (補完なし) になり採点はコードを読んで行う (テストも書かない)、と伝えて先に進む。ライブラリはプロジェクト内に入れる (npm / pip / cargo / curl で取得した tar.gz の展開など、その技術で普通の方法)。動かして確かめる必要がある技術 (Rails のようなフレームワーク、Go のモジュール、Cargo プロジェクトなど) は `playground/` に実際の環境を作る (例: `playground/` で `rails new .`、`go mod init`、`cargo init`)。問題文には `playground/` での確認手順 (回答ファイルのコピー先や実行コマンド) を書く。Web 版のエディタ (Monaco) については次だけ行う。
    - 言語サーバー (LSP) がある言語なら、それを入れる (Python: pyright、Go: gopls、C/C++: clangd、Rust: rust-analyzer、TypeScript: typescript-language-server など)。sage が起動と中継をする。PATH (または `~/go/bin`、`~/.cargo/bin`、pip の user install 先などよくある置き場所) にあれば宣言は不要で、そこに無いコマンドや sage の既定に無い言語だけ `sage.editor.js` の `languageServers` に起動コマンドを書く。言語サーバーが `playground/` の環境 (Gemfile や `go.mod` など) をワークスペースとして必要とするなら `cwd: "playground"` も書く。言語サーバーが作法を要求するなら従う (Go は `go.mod` が必要で、同じディレクトリの `template.go` には `//go:build ignore` を付ける。Rust は Cargo プロジェクト。C/C++ で外部ライブラリを使うなら `compile_flags.txt`)。
    - sage が知らない拡張子 (MoonBit の `.mbt` など) は `sage.editor.js` の `languages` に拡張子 → 言語 ID を書く。
    - 言語サーバーが無い言語では何もしなくてよい (素のエディタで学習は成立する)。補完や色付けを自作しない。

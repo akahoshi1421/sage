@@ -29,6 +29,11 @@ describe("CLI の引数", () => {
     expect(() => parseCliArgs(["solved", "abc"])).toThrow(/問題番号/);
   });
 
+  it("test には問題番号が必要", () => {
+    expect(parseCliArgs(["test", "7"])).toEqual({ name: "test", number: 7 });
+    expect(() => parseCliArgs(["test"])).toThrow(/sage test <番号>/);
+  });
+
   it("不正なポートや知らないコマンドは使い方のエラーになる", () => {
     expect(() => parseCliArgs(["start", "--port", "99999"])).toThrow(/--port/);
     expect(() => parseCliArgs(["deploy"])).toThrow(/不明なコマンド/);

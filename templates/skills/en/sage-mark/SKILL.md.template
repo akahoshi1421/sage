@@ -3,7 +3,7 @@ name: sage-mark
 description: Grade the learner's answer file (answer.*) for the given question number. Use as "{{call}} <number>". The last line of the output must be 🟢 / 🟡 / 🔴 followed by a short comment.
 argument-hint: <question number>
 disable-model-invocation: true
-allowed-tools: Bash(npx sage solved:*)
+allowed-tools: Bash(npx sage solved:*), Bash(npx sage test:*)
 ---
 
 # {{call}} — grade an answer
@@ -13,13 +13,17 @@ Question number: {{arguments}}
 ## Steps
 
 1. Find `questions/*/{number}-*/` and read `QUESTION.md` (requirements), `ANSWER.md` (reference solution) and `answer.*` (the learner's answer). `template.*` is only the starting point; do not grade it.
-2. Check the requirements one by one. Verify by running or type-checking the code when possible. If `playground/` holds an environment, run there (for example copy the answer file to the place the question describes and run the command it gives). You may write a temporary test, but never modify files inside `questions/`, and undo any temporary change to `playground/` before finishing. If it cannot be run, judge by reading the code.
-3. Decide the verdict.
-   - 🟢 Correct: all requirements are met
+2. If the question directory has a `test.json` (how to run its tests), run the tests with `npx sage test {number}`. Run this command on its own, not chained with other commands. The tests may take up to 5 minutes, so if you can set a timeout for the command, make it longer than that. The last line of the output (`sage test: passed` / `failed` / `unavailable`) and the exit code (0 / 1 / 2) tell the result. Skip this step when there is no `test.json`.
+   - If the tests fail, the verdict cannot be 🟢. Use the test output to find which requirements are not met.
+   - Even if they pass, some requirements may not be covered by the tests (for example "use this API"), so still do step 3.
+   - If the tests could not run (`unavailable`), or they failed because of the environment rather than the answer (missing dependency, missing command, ...), grade with step 3 only, as for a question without tests.
+3. Check the requirements one by one. Verify by running or type-checking the code when possible. If `playground/` holds an environment, run there (for example copy the answer file to the place the question describes and run the command it gives). You may write a temporary test, but never modify files inside `questions/`, and undo any temporary change to `playground/` before finishing. If it cannot be run, judge by reading the code.
+4. Decide the verdict.
+   - 🟢 Correct: all requirements are met (and the tests pass, when they could be run)
    - 🟡 Almost: mostly right, but some requirements are not met
    - 🔴 Incorrect: the main requirements are not met, or the answer is still the template
-4. On 🟢 run `npx sage solved {number}` to record the correct answer.
-5. Make the **last line** of your output exactly one of the following, and output nothing after it:
+5. On 🟢 run `npx sage solved {number}` to record the correct answer.
+6. Make the **last line** of your output exactly one of the following, and output nothing after it:
    - `🟢 Correct (comment)`
    - `🟡 Almost (comment)`
    - `🔴 Incorrect (comment)`

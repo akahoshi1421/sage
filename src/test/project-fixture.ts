@@ -17,6 +17,8 @@ export type QuestionFixture = {
   template?: string;
   /** 指定すると answer ファイルも作る */
   answerCode?: string;
+  /** 指定すると test.json (テストの実行方法) も作る */
+  test?: unknown;
 };
 
 export type ProjectFixture = {
@@ -65,6 +67,9 @@ export async function createProjectFixture(options: {
         ...(question.answerCode === undefined
           ? []
           : [writeFile(path.join(dir, `answer.${extension}`), question.answerCode, "utf8")]),
+        ...(question.test === undefined
+          ? []
+          : [writeFile(path.join(dir, "test.json"), JSON.stringify(question.test), "utf8")]),
       ]);
     }),
   );

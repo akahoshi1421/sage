@@ -26,6 +26,10 @@ async function main(): Promise<number> {
       const { runSolved } = await import("./solved/run-solved");
       return runSolved(command.number);
     }
+    case "test": {
+      const { runTest } = await import("./test/run-test");
+      return runTest(command.number);
+    }
   }
 }
 

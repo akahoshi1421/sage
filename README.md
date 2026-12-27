@@ -18,6 +18,7 @@ npx @akahoshi1421/sage@latest create   # エージェント (Claude Code / Codex
 | `npx @akahoshi1421/sage create` | 対話形式で学習環境を展開する (`sage.config.json`、`questions/`、SKILLS、`package.json` の `start`) |
 | `npm run start` (`sage start`)  | Web 版を起動する。`--port <番号>`、`--no-open` (ブラウザを開かない)                                |
 | `npx sage solved <番号>`        | 問題を正解済みとして記録する (`/sage-mark` が正解時に実行する)                                     |
+| `npx sage test <番号>`          | 問題のテスト (`test.json`) を実行する (`/sage-mark` が採点時に実行する。自分で実行してもよい)      |
 
 ## 必要なもの
 
@@ -67,7 +68,7 @@ src/
   i18n/            Web 版 UI の文言 (ja / en)
   routes/          TanStack Start のルート
   test/            テスト用ヘルパーとフィクスチャ
-  cli/             `sage create` / `start` / `solved` の CLI
+  cli/             `sage create` / `start` / `solved` / `test` の CLI
   server/          問題の読み書き・進捗 DB・採点 (サーバー関数)
 templates/         `sage create` が展開する静的テンプレート (package.json、.gitignore、sage.editor.js、SKILL.md の ja/en)。`{{key}}` を埋めて書き出す
 scripts/           トークン・アイコンの生成スクリプト
@@ -86,6 +87,7 @@ docs/              設計ドキュメント
 | 　`QUESTION.md` / `HINT.md` / `ANSWER.md` | 問題文 (先頭の `# 見出し` がタイトル) / ヒント / 答えと解説                                                                          |
 | 　`template.{拡張子}`                     | テンプレート。リセット時の戻し先                                                                                                     |
 | 　`answer.{拡張子}`                       | 回答ファイル。無ければテンプレートから作られる                                                                                       |
+| 　テストコード / `test.json`              | テストで判定できる問題だけ。テストコード (名前と置き場所は対象技術の作法) と、その実行方法 (下記「テストによる採点」)                |
 | `.sage/progress.db`                       | 正解済みの記録 (sqlite)                                                                                                              |
 | `sage.editor.js`                          | Web エディタ (Monaco) を学習対象に合わせるアダプタ (省略可、下記)                                                                    |
 | `playground/`                             | 動かして確かめるための環境 (Rails アプリ、Go モジュールなど)。`/sage-create` が必要に応じて構築し、`/sage-mark` はここで実行してよい |
@@ -168,6 +170,30 @@ Web 版の「回答」ボタンは、プロジェクトのルートで `claude -
 - `🔴 不正解 (一言)`
 
 正解のときは Web 版が `.sage/progress.db` に記録します。
+
+### テストによる採点 (`test.json`)
+
+採点は、エージェントが要件と回答を照らし合わせる方法 (すべての問題) に加えて、テストがある問題ではその合否も使います。`/sage-create` はテストで判定できる問題にテストコードと `test.json` を用意し、`/sage-mark` は `npx sage test {番号}` でそれを実行します。テストが通らなければ正解にならず、通ったうえでテストが確かめていない要件をエージェントが確認します。テストコードの書けない技術や問題 (見た目のデザイン、設定ファイルなど) には `test.json` を置かず、従来どおり要件の読み取りだけで採点します。
+
+```json
+{ "command": "npx", "args": ["vitest", "run", "questions/easy/2-reactive-count"] }
+```
+
+| 項目      | 内容                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| `command` | テストを実行するコマンド。シェルは通さないので、複数の手順が要るときはスクリプトを書いてそれを指定する |
+| `args`    | 引数 (省略可)                                                                                          |
+| `cwd`     | 実行ディレクトリ (プロジェクトのルートからの相対パス、例: `playground`)。省略するとルート              |
+
+`npx sage test {番号}` はテストの出力に続けて最後の行に結果を出し、終了コードでも返します。
+
+| 終了コード | 最後の行                       | 意味                                                                                    |
+| ---------- | ------------------------------ | --------------------------------------------------------------------------------------- |
+| 0          | `sage test: passed`            | テストが通った                                                                          |
+| 1          | `sage test: failed (...)`      | テストが通らなかった (コマンドが 0 以外で終了、または 5 分で終わらなかった)             |
+| 2          | `sage test: unavailable (...)` | `test.json` が無い・書き方が違う・コマンドを起動できない (要件の読み取りだけで採点する) |
+
+実行するコマンドはプロジェクトの `test.json` からだけ決まります (Web 版のブラウザからは指定できません)。
 
 ## デザインシステム
 

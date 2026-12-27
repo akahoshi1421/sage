@@ -21,3 +21,4 @@ docs/designsystem-assets/
 
 # example project state (progress db)
 example/.sage/
+.vitest/

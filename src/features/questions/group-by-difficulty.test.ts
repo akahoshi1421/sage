@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { groupQuestionsByDifficulty } from "./group-by-difficulty";
 import type { QuestionSummary } from "./types";

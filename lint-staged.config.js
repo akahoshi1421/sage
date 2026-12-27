@@ -1,9 +1,9 @@
-// oxfmt 側で無視しているファイル (docs/**, routeTree.gen.ts) だけがステージされた場合に
+// 整形の対象外のファイル (docs/**, routeTree.gen.ts) だけがステージされた場合に
 // 「対象ファイルなし」でエラー終了しないよう --no-error-on-unmatched-pattern を付ける
-const oxfmt = "oxfmt --no-error-on-unmatched-pattern";
+const fmt = "vp fmt --no-error-on-unmatched-pattern";
 
 export default {
-  "*.{ts,tsx,js,jsx,mjs,cjs}": [oxfmt, "oxlint"],
-  "*.{json,jsonc,css,md,yml,yaml,html}": [oxfmt],
+  "*.{ts,tsx,js,jsx,mjs,cjs}": [fmt, "vp lint"],
+  "*.{json,jsonc,css,md,yml,yaml,html}": [fmt],
   "*.{ts,tsx}": () => "tsc --noEmit",
 };

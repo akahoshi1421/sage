@@ -1,5 +1,5 @@
 import viteReact from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 
 /** Storybook 専用の Vite 設定 (TanStack Start のプラグインは含めない) */
 export default defineConfig({

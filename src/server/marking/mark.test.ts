@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { openProgressDb, type ProgressDbHandle } from "../progress/db";
 import { isSolved } from "../progress/repository";

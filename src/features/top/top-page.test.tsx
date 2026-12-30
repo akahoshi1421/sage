@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { questionsFixture, subjectFixture } from "#/test/fixtures/questions";
 import { render, screen, within } from "#/test/render";

@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { questionDetailFixture, questionsFixture } from "#/test/fixtures/questions";
 import { render, screen, userEvent, waitFor, within } from "#/test/render";

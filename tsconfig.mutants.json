@@ -1,0 +1,10 @@
+{
+  // ミューテーションテスト (mutator) が変異体を型チェックするための設定。
+  // 変異で生じる未使用の変数や到達しないコードを型エラーとして扱わず、テストで検出できるかを見る
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "allowUnreachableCode": true
+  }
+}

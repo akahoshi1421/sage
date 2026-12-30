@@ -1,4 +1,0 @@
-{
-  "$schema": "https://oxc.rs/schemas/oxfmt.json",
-  "ignorePatterns": ["docs/**", ".claude/**", "src/routeTree.gen.ts"]
-}

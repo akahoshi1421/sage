@@ -19,6 +19,17 @@ const sageLspBridge = (): Plugin => ({
   },
 });
 
+/**
+ * 配布するサーバー (dist/server) に依存をすべて同梱する。
+ * 外部 import のままだと、利用者の環境で解決される依存のバージョンに動作が左右される
+ * (ビルド時に無かった版が入ると、import 先のパッケージが存在しないことがある)。
+ */
+const bundleServerDependencies = (): Plugin => ({
+  name: "sage-bundle-server-dependencies",
+  apply: "build",
+  config: () => ({ ssr: { noExternal: true } }),
+});
+
 // テストでは TanStack Start と言語サーバーの中継は要らない (React の変換だけ使う)
 const isTest = process.env.VITEST !== undefined;
 
@@ -151,6 +162,8 @@ export default defineConfig({
   },
   resolve: { tsconfigPaths: true },
   plugins: lazyPlugins(() =>
-    isTest ? [viteReact()] : [tanstackStart(), viteReact(), sageLspBridge()],
+    isTest
+      ? [viteReact()]
+      : [tanstackStart(), viteReact(), sageLspBridge(), bundleServerDependencies()],
   ),
 });
